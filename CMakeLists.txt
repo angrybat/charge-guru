@@ -7,28 +7,24 @@ set(CMAKE_MODULE_PATH ${CMAKE_SOURCE_DIR}/cmake_modules/)
 set(CMAKE_AUTOMOC ON)
 set(CMAKE_AUTOUIC ON)
 
-find_package(Qt5Core REQUIRED)
-find_package(Qt5Gui REQUIRED)
-find_package(Qt5Widgets REQUIRED)
-find_package(Qt5Charts REQUIRED)
-
-set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -std=c++0x")
+# ---- Qt ----
+find_package(Qt5 REQUIRED COMPONENTS Core Gui Widgets Charts)
 
 set(SOURCES
-  main.cpp
-  mainwindow.cpp
+    main.cpp
+    mainwindow.cpp
 )
 
-include_directories(${CMAKE_CURRENT_SOURCE_DIR})
-
 add_executable(ChargeGuru ${SOURCES})
-qt5_use_modules(ChargeGuru Core Gui Widgets Charts)
 
-find_package(libusb-1.0)
-if (LIBUSB_1_FOUND)
-    include_directories(${LIBUSB_1_INCLUDE_DIRS})
-    target_link_libraries(ChargeGuru ${LIBUSB_1_LIBRARIES})
-endif(LIBUSB_1_FOUND)
+# ---- libusb ----
+find_package(PkgConfig REQUIRED)
+pkg_check_modules(LIBUSB REQUIRED libusb-1.0)
 
-target_link_libraries(ChargeGuru b6)
+target_include_directories(ChargeGuru PRIVATE ${LIBUSB_INCLUDE_DIRS})
 
+# ---- b6 library ----
+find_package(libusb-1.0 REQUIRED)
+target_link_libraries(ChargeGuru PRIVATE Qt5::Core Qt5::Gui Qt5::Widgets Qt5::Charts b6 ${LIBUSB_LIBRARIES})
+
+install(TARGETS ChargeGuru DESTINATION bin)
